@@ -65,11 +65,35 @@ ui <- fluidPage(
     
     # Show a plot of the generated distribution
     mainPanel(
-      plotOutput("scatterplot"),
-      verbatimTextOutput("summary")
+      tabsetPanel(                            ###<- creating tabs
+        tabPanel("About", 
+                 p("To be added")
+        ),
+        tabPanel("Plots", 
+                 p("To be added"),
+                 ### Add Plot 1 of factor vs Diagnosis
+                 plotOutput("scatterplot")
+                 
+                 ### Add Plot 2 of factor vs Diagnosis
+                 
+        ),
+        tabPanel("Summary Statistics", 
+                 p("To be added"),
+                 ### Add Summary 1 of factor vs Diagnosis
+                 verbatimTextOutput("summary")
+                 ## Add Summary 2 of Alz by factor
+                 
+        ),
+        tabPanel("Statistical Tests", 
+                 p("To be added")
+                 
+                 ## Add Statistical Test 1 - t-test?
+                 
+                 ## Add Statistics Test 2 - chi-square?
+        )
     )
   )
-)
+))
 
 # Define server logic required to draw a histogram
 server <- function(input, output) {
