@@ -63,10 +63,31 @@ ui <- fluidPage(
     
     mainPanel(
       tabsetPanel(                            ###<- creating tabs
-        tabPanel("About", p("To be added")),
-        tabPanel("Plots", p("To be added")),
-        tabPanel("Summary Statistics", p("To be added")),
-        tabPanel("Statistical Tests", p("To be added"))
+        tabPanel("About", 
+                 p("To be added")
+                 ),
+        tabPanel("Plots", 
+                 p("To be added")
+                 ### Add Plot 1 of factor vs Diagnosis
+                 
+                 
+                 ### Add Plot 2 of factor vs Diagnosis
+                 
+                 ),
+        tabPanel("Summary Statistics", 
+                 p("To be added")
+                 ### Add Summary 1 of factor vs Diagnosis
+                 
+                 ## Add Summary 2 of Alz by factor
+                 
+                 ),
+        tabPanel("Statistical Tests", 
+                 p("To be added")
+                 
+                 ## Add Statistical Test 1 - t-test?
+                 
+                 ## Add Statistics Test 1 - chi-square?
+                 )
       )
     )
   )
@@ -85,7 +106,20 @@ server <- function(input, output){
     alz %>%
       select(Diagnosis, value = all_of(input$factor))
   })
-  ## ADD outputs for tabs
+  # Plots tab
+    ## Plot 1
+  
+    ## Plot 2
+  
+  # Summary Statistics tab
+    ## Summary 1
+  
+    ## Summary 2
+  
+  # Statistical Test tab
+    ## Test 1
+  
+    ## Test 2
 }
 
 ################################################################################
