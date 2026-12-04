@@ -54,13 +54,18 @@ ui <- fluidPage(
                   choices = c("Physical Activity" = "PhysicalActivity",
                               "BMI" = "BMI",
                               "Diet Quality" = "DietQuality")),
+      selectInput("assessment", "Cognitive or Functional Assessment:", 
+                  choices = c("Mini-mental State Exam" = "MMSE", 
+                              "Functional Assessment" ="FunctionalAssessment")),
+      sliderInput("age", "Age Range: ", min=60, max=90, value = c(60, 90)),
+      checkboxGroupInput("gender", "Choose Genders: ", choices = c("Male", "Female"), 
+                         selected = c("Male", "Female")),
       selectInput("diag", "Diagnosed with Alzheimers?: ", choices = c("Yes", "No"))
     ),
     
     # Show a plot of the generated distribution
     mainPanel(
       plotOutput("scatterplot"),
-      tableOutput("tab1"),
       verbatimTextOutput("summary")
     )
   )
@@ -69,13 +74,17 @@ ui <- fluidPage(
 # Define server logic required to draw a histogram
 server <- function(input, output) {
   
-  filteredData = reactive(alz %>% select(Age, input$factor, Diagnosis) %>% filter(Diagnosis == input$diag))
+  filteredData = reactive(alz %>% 
+                            select(Age, Gender, input$factor, input$assessment, 
+                                   Diagnosis) %>% 
+                            filter(Diagnosis == input$diag, Gender %in% input$gender,
+                                   between(Age, input$age[1], input$age[2])))
   
-  output$tab1 <- renderTable(expr = head(filteredData () , 10))  
   output$scatterplot <- renderPlot({
-    filteredData() %>% ggplot(aes(x = Age, y = filteredData()[[input$factor]] )) +
-      geom_point()})
-  output$summary <- renderPrint(summary(filteredData()[[input$factor]]))
+    filteredData() %>% ggplot(aes(x = filteredData()[[input$factor]], y = filteredData()[[input$assessment]] )) +
+      geom_point()+labs(x= input$factor, y=input$assessment)})
+  
+  output$summary <- renderPrint(summary(filteredData()[[input$assessment]]))
 }
 
 # Run the application 
