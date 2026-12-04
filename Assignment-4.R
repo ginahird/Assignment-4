@@ -79,6 +79,13 @@ ui <- fluidPage(
 
 server <- function(input, output){
   
+# Reactive data
+  ## Data used by all outputs, value will be whatever factor is selected
+  filtered_data <- reactive({
+    alz %>%
+      select(Diagnosis, value = all_of(input$factor))
+  })
+  ## ADD outputs for tabs
 }
 
 ################################################################################
