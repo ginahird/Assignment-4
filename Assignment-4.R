@@ -42,7 +42,12 @@ ui <- fluidPage(
     ),
     
     mainPanel(
-      
+      tabsetPanel(
+        tabPanel("About", p("To be added")),
+        tabPanel("Plots", p("To be added")),
+        tabPanel("Summary Statistics", p("To be added")),
+        tabPanel("Statistical Tests", p("To be added"))
+      )
     )
   )
 )
