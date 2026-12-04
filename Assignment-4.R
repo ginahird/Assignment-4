@@ -25,7 +25,15 @@ alz <- read.csv("alzheimers_disease_data.csv", header = TRUE)
 # Data cleaning
 ################################################################################
 
-####### ADD: Factor any variables as needed 
+# There are a number of variable recorded as binary that we want to be labeled 
+# in the output
+
+alz <- alz %>%
+  mutate(Diagnosis = factor(Diagnosis, levels = c(0, 1), labels = c("No", "Yes")),
+         Smoking = factor(Smoking, levels = c(0,1), labels = c("No", "Yes")),
+         Gender = factor(Gender, levels = c(0,1), labels = c("Male", "Female"))
+         )
+####### ADD: Factor any additional variables as needed 
 
 
 ################################################################################
@@ -42,7 +50,7 @@ ui <- fluidPage(
     ),
     
     mainPanel(
-      tabsetPanel(
+      tabsetPanel(                            ###<- creating tabs
         tabPanel("About", p("To be added")),
         tabPanel("Plots", p("To be added")),
         tabPanel("Summary Statistics", p("To be added")),
