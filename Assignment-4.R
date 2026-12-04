@@ -7,3 +7,8 @@
 library(shiny)
 library(ggplot)
 library(dplyr)
+
+# Load Data
+# Kaggle: Alzheimer's Disease Dataset
+# https://www.kaggle.com/datasets/rabieelkharoua/alzheimers-disease-dataset
+alz <- read.csv("alzheimers_disease_data.csv", header = TRUE)
