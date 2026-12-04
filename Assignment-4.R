@@ -8,7 +8,7 @@
 # Load Packages
 ################################################################################
 library(shiny)
-library(ggplot)
+library(ggplot2)
 library(dplyr)
 
 
