@@ -3,6 +3,8 @@
 # Gina Hird & Josue Hernandez
 ################################################################################
 
+# Research Question:
+## ADD ##
 
 ################################################################################
 # Load Packages
@@ -27,6 +29,10 @@ alz <- read.csv("alzheimers_disease_data.csv", header = TRUE)
 
 # There are a number of variable recorded as binary that we want to be labeled 
 # in the output
+# Per Kaggle Descriptors - 
+## Diagnosis: Diagnosis status for Alzheimer's Disease, where 0 indicates No and 1 indicates Yes.
+## Smoking: Smoking status, where 0 indicates No and 1 indicates Yes.
+## Gender: Gender of the patients, where 0 represents Male and 1 represents Female.
 
 alz <- alz %>%
   mutate(Diagnosis = factor(Diagnosis, levels = c(0, 1), labels = c("No", "Yes")),
@@ -46,6 +52,12 @@ ui <- fluidPage(
   sidebarLayout(
     
     sidebarPanel(
+      selectInput("factor", "Lifestyle factor:",
+                  choices = c("Physical Activity" = "PhysicalActivity",
+                              "BMI" = "BMI",
+                              "Diet Quality" = "DietQuality",
+                              "Smoking" = "Smoking"),
+                  )
       
     ),
     
