@@ -59,9 +59,7 @@ ui <- fluidPage(
                               "Functional Assessment" ="FunctionalAssessment")),
       sliderInput("age", "Age Range: ", min=60, max=90, value = c(60, 90)),
       checkboxGroupInput("gender", "Choose Genders: ", choices = c("Male", "Female"), 
-                         selected = c("Male", "Female")),
-      selectInput("diag", "Diagnosed with Alzheimers?: ", choices = c("Yes", "No"))
-    ),
+                         selected = c("Male", "Female"))),
     
     # Show a plot of the generated distribution
     mainPanel(
@@ -101,12 +99,12 @@ server <- function(input, output) {
   filteredData = reactive(alz %>% 
                             select(Age, Gender, input$factor, input$assessment, 
                                    Diagnosis) %>% 
-                            filter(Diagnosis == input$diag, Gender %in% input$gender,
+                            filter(Gender %in% input$gender,
                                    between(Age, input$age[1], input$age[2])))
   
   output$scatterplot <- renderPlot({
     filteredData() %>% ggplot(aes(x = filteredData()[[input$factor]], y = filteredData()[[input$assessment]] )) +
-      geom_point()+labs(x= input$factor, y=input$assessment)})
+      geom_point()+labs(x= input$factor, y=input$assessment) +facet_wrap(.~Diagnosis)})
   
   output$summary <- renderPrint(summary(filteredData()[[input$assessment]]))
 }
