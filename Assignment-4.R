@@ -70,10 +70,10 @@ ui <- fluidPage(
         tabPanel("Plots", 
                  p("To be added"),
                  ### Add Plot 1 of factor vs Diagnosis
-                 plotOutput("scatterplot")
+                 plotOutput("scatterplot"),
                  
                  ### Add Plot 2 of factor vs Diagnosis
-                 
+                 plotOutput("boxplot")
         ),
         tabPanel("Summary Statistics", 
                  p("To be added"),
@@ -97,16 +97,16 @@ ui <- fluidPage(
 server <- function(input, output) {
   
   filteredData = reactive(alz %>% 
-                            select(Age, Gender, input$factor, input$assessment, 
+                            select(Age, Gender, input$factor, input$assessment,
                                    Diagnosis) %>% 
                             filter(Gender %in% input$gender,
                                    between(Age, input$age[1], input$age[2])))
   
   output$scatterplot <- renderPlot({
     filteredData() %>% ggplot(aes(x = filteredData()[[input$factor]], y = filteredData()[[input$assessment]] )) +
-      geom_point()+labs(x= input$factor, y=input$assessment) +facet_wrap(.~Diagnosis)})
-  
-  output$summary <- renderPrint(summary(filteredData()[[input$assessment]]))
+      geom_point()+labs(x= input$factor, y=input$assessment) +facet_wrap(.~Diagnosis)})  
+
+  output$summary <- renderPrint(summary(filteredData()[[input$factor]]))
 }
 
 # Run the application 
