@@ -64,7 +64,7 @@ ui <- fluidPage(
                  p("To be added")
                  ),
         tabPanel("Plots", 
-                 p("To be added")
+                 plotOutput("plot1")
                  ### Add Plot 1 of factor vs Diagnosis
                  
                  
@@ -105,6 +105,15 @@ server <- function(input, output){
   })
   # Plots tab
     ## Plot 1
+    output$plot1 <-renderPlot({
+      ggplot(filtered_data(), aes(x = Diagnosis, y = value, fill = Diagnosis)) +
+        geom_boxplot() +
+        labs(title = paste0(input$factor, "by Alzheimer's Diagnosis"),
+             x = "Alzheimer's Diagnosis",
+             y = input$factor) + 
+        theme_minimal() +
+        theme(legend.position = "none")
+    })
   
     ## Plot 2
   
