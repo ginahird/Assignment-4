@@ -27,9 +27,9 @@ alz <- read.csv("alzheimers_disease_data.csv", header = TRUE)
 # Data cleaning
 ################################################################################
 
-# There are a number of variable recorded as binary that we want to be labeled 
+# There are a number of variable recorded as binary that we want to be labeled
 # in the output
-# Per Kaggle Descriptors - 
+# Per Kaggle Descriptors -
 ## Diagnosis: Diagnosis status for Alzheimer's Disease, where 0 indicates No and 1 indicates Yes.
 ## Gender: Gender of the patients, where 0 represents Male and 1 represents Female.
 
@@ -37,7 +37,7 @@ alz <- alz %>%
   mutate(Diagnosis = factor(Diagnosis, levels = c(0, 1), labels = c("No", "Yes")),
          Gender = factor(Gender, levels = c(0,1), labels = c("Male", "Female"))
   )
-####### ADD: Factor any additional variables as needed 
+####### ADD: Factor any additional variables as needed
 
 
 ################################################################################
@@ -49,97 +49,102 @@ ui <- fluidPage(
   
   sidebarLayout(
     
+    # Inputs
     sidebarPanel(
       selectInput("factor", "Lifestyle factor:",
                   choices = c("Physical Activity" = "PhysicalActivity",
                               "BMI" = "BMI",
                               "Diet Quality" = "DietQuality")),
-      selectInput("assessment", "Cognitive or Functional Assessment:", 
-                  choices = c("Mini-mental State Exam" = "MMSE", 
+      selectInput("assessment", "Cognitive or Functional Assessment:",
+                  choices = c("Mini-mental State Exam" = "MMSE",
                               "Functional Assessment" ="FunctionalAssessment")),
       sliderInput("age", "Age Range: ", min=60, max=90, value = c(60, 90)),
-      checkboxGroupInput("gender", "Choose Genders: ", choices = c("Male", "Female"), 
-                         selected = c("Male", "Female"))),
+      checkboxGroupInput("gender", "Choose Genders: ", choices = c("Male", "Female"),
+                         selected = c("Male", "Female"))
+    ),
     
-    # Show a plot of the generated distribution
+    # Outputs
     mainPanel(
       tabsetPanel(                            ###<- creating tabs
-        tabPanel("About", 
+        tabPanel("About",
                  p("To be added")
         ),
-        tabPanel("Plots", 
-                 plotOutput("plot1")
-                 ### Add Plot 1 of factor vs Diagnosis
-                 plotOutput("scatterplot"),
+        tabPanel("Plots",
+                 ### Plot 1 - boxplot of factor by Diagnosis
+                 plotOutput("plot1"),
                  
-                 ### Add Plot 2 of factor vs Diagnosis
-                 plotOutput("boxplot")
+                 ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
+                 plotOutput("scatterplot")
         ),
-        tabPanel("Summary Statistics", 
-                 p("To be added"),
-                 ### Add Summary 1 of factor vs Diagnosis
+        tabPanel("Summary Statistics",
+                 ### Summary 1 of factor
                  verbatimTextOutput("summary")
+                 
                  ## Add Summary 2 of Alz by factor
                  
         ),
-        tabPanel("Statistical Tests", 
+        tabPanel("Statistical Tests",
                  p("To be added")
                  
                  ## Add Statistical Test 1 - t-test?
                  
-                 ## Add Statistics Test 2 - chi-square?
+                 ## Add Statistical Test 2 - chi-square?
         )
+      )
     )
   )
-))
+)
 
-# Define server logic required to draw a histogram
+
+################################################################################
+# Server
+################################################################################
+
 server <- function(input, output) {
   
-  filteredData = reactive(alz %>% 
-                            select(Age, Gender, input$factor, input$assessment,
-                                   Diagnosis) %>% 
-                            filter(Gender %in% input$gender,
-                                   between(Age, input$age[1], input$age[2])))
-  
-  output$scatterplot <- renderPlot({
-    filteredData() %>% ggplot(aes(x = filteredData()[[input$factor]], y = filteredData()[[input$assessment]] )) +
-      geom_point()+labs(x= input$factor, y=input$assessment) +facet_wrap(.~Diagnosis)})  
-
-  output$summary <- renderPrint(summary(filteredData()[[input$factor]]))
-}
-
-# Run the application 
-# Reactive data
-  ## Data used by all outputs, value will be whatever factor is selected
-  filtered_data <- reactive({
+  # Reactive data
+  ## Data used by all outputs, filtered by the age and gender inputs
+  filteredData <- reactive({
     alz %>%
-      select(Diagnosis, value = all_of(input$factor))
+      select(Age, Gender, Diagnosis, all_of(c(input$factor, input$assessment))) %>%
+      filter(Gender %in% input$gender,
+             between(Age, input$age[1], input$age[2]))
   })
-  # Plots tab
-    ## Plot 1
-    output$plot1 <-renderPlot({
-      ggplot(filtered_data(), aes(x = Diagnosis, y = value, fill = Diagnosis)) +
-        geom_boxplot() +
-        labs(title = paste0(input$factor, "by Alzheimer's Diagnosis"),
-             x = "Alzheimer's Diagnosis",
-             y = input$factor) + 
-        theme_minimal() +
-        theme(legend.position = "none")
-    })
   
-    ## Plot 2
+  # Plots tab
+  ## Plot 1 - boxplot of lifestyle factor by Diagnosis
+  output$plot1 <- renderPlot({
+    ggplot(filteredData(), aes(x = Diagnosis, y = .data[[input$factor]], fill = Diagnosis)) +
+      geom_boxplot() +
+      labs(title = paste0(input$factor, " by Alzheimer's Diagnosis"),
+           x = "Alzheimer's Diagnosis",
+           y = input$factor) +
+      theme_minimal() +
+      theme(legend.position = "none")
+  })
+  
+  ## Plot 2 - scatterplot of lifestyle factor vs assessment, by Diagnosis
+  output$scatterplot <- renderPlot({
+    ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]])) +
+      geom_point() +
+      labs(x = input$factor, y = input$assessment) +
+      facet_wrap(~ Diagnosis)
+  })
   
   # Summary Statistics tab
-    ## Summary 1
+  ## Summary 1
+  output$summary <- renderPrint({
+    summary(filteredData()[[input$factor]])
+  })
   
-    ## Summary 2
+  ## Summary 2
   
   # Statistical Test tab
-    ## Test 1
+  ## Test 1
   
-    ## Test 2
+  ## Test 2
 }
+
 
 ################################################################################
 # Run the app
