@@ -45,7 +45,7 @@ alz <- alz %>%
 ################################################################################
 
 #creating display labels for columns
-lifestyle_choices <- c("Physiclal Activity" = "PhysicalActivity",
+lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
                        "BMI" = "BMI",
                        "Diet Quality" = "DietQuality")
 ################################################################################
