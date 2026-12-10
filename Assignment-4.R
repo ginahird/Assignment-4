@@ -95,6 +95,7 @@ ui <- fluidPage(
         ),
         tabPanel("Summary Statistics",
                  ### Summary 1 of factor
+                 h4(textOutput("summaryTitle")),
                  tableOutput("summary")
                  
                  ## Add Summary 2 of Alz by factor
@@ -157,6 +158,10 @@ server <- function(input, output) {
   
   # Summary Statistics tab
   ## Summary 1 - lifestyle factor by Diagnosis
+  output$summaryTitle <- renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    paste0(factor_label, " by Alzheimer's Diagnosis")
+  })
   output$summary <- renderTable({
     filteredData() %>%
       group_by(Diagnosis) %>%
