@@ -4,7 +4,8 @@
 ################################################################################
 
 # Research Question:
-## ADD ##
+## Do adults who live a "healthier" lifestyle have a lower rate of Alzheimer's 
+## disease?
 
 ################################################################################
 # Load Packages
