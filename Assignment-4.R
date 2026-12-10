@@ -96,9 +96,10 @@ ui <- fluidPage(
         tabPanel("Summary Statistics",
                  ### Summary 1 of factor
                  h4(textOutput("summaryTitle")),
-                 tableOutput("summary")
+                 tableOutput("summary"),
                  
-                 ## Add Summary 2 of Alz by factor
+                 ## Summary 2 - Alz rate by factor
+                 tableOutput("summary2")
                  
         ),
         tabPanel("Statistical Tests",
@@ -174,6 +175,14 @@ server <- function(input, output) {
   })
   
   ## Summary 2
+  output$summary2 <- renderTable({
+    filteredData() %>% 
+      mutate(Quartile = ntile(.data[[input$factor]], 4)) %>%
+      group_by(Quartile) %>%
+      summarise(N = n(),
+                "Alzheimer's (n)" = sum(Diagnosis == "Yes"),
+                "% Alzheimer's" = 100 * mean(Diagnosis == "Yes"))
+  })
   
   # Statistical Test tab
   ## Test 1
