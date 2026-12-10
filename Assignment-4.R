@@ -126,9 +126,15 @@ server <- function(input, output) {
   ## Plot 1 - boxplot of lifestyle factor by Diagnosis
   output$plot1 <- renderPlot({
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    
+    # Big N for title and small n for axis label
+    N <- nrow(filteredData())
+    n <- table(filteredData()$Diagnosis)
+    x_labels <- setNames(paste0(names(n),"\n(n = ", n, ")"), names(n))
     ggplot(filteredData(), aes(x = Diagnosis, y = .data[[input$factor]], fill = Diagnosis)) +
       geom_boxplot() +
-      labs(title = paste0(factor_label, " by Alzheimer's Diagnosis"),
+      scale_x_discrete(labels = x_labels) +
+      labs(title = paste0(factor_label, " by Alzheimer's Diagnosis (N = ", N, ")"),
            x = "Alzheimer's Diagnosis",
            y = factor_label) +
       theme_minimal() +
