@@ -68,7 +68,8 @@ ui <- fluidPage(
     mainPanel(
       tabsetPanel(                            ###<- creating tabs
         tabPanel("About",
-                 p("To be added")
+                 h3("Research Question"),
+                 p("Do adults who live a \"healthier\" lifestyle have a lower rate of Alzheimer's disease?")
         ),
         tabPanel("Plots",
                  ### Plot 1 - boxplot of factor by Diagnosis
