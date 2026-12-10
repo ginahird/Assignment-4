@@ -125,11 +125,12 @@ server <- function(input, output) {
   # Plots tab
   ## Plot 1 - boxplot of lifestyle factor by Diagnosis
   output$plot1 <- renderPlot({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     ggplot(filteredData(), aes(x = Diagnosis, y = .data[[input$factor]], fill = Diagnosis)) +
       geom_boxplot() +
-      labs(title = paste0(input$factor, " by Alzheimer's Diagnosis"),
+      labs(title = paste0(factor_label, " by Alzheimer's Diagnosis"),
            x = "Alzheimer's Diagnosis",
-           y = input$factor) +
+           y = factor_label) +
       theme_minimal() +
       theme(legend.position = "none")
   })
