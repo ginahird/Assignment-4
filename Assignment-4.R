@@ -40,7 +40,14 @@ alz <- alz %>%
   )
 ####### ADD: Factor any additional variables as needed
 
+################################################################################
+# Input choices
+################################################################################
 
+#creating display labels for columns
+lifestyle_choices <- c("Physiclal Activity" = "PhysicalActivity",
+                       "BMI" = "BMI",
+                       "Diet Quality" = "DietQuality")
 ################################################################################
 # UI
 ################################################################################
@@ -52,10 +59,7 @@ ui <- fluidPage(
     
     # Inputs
     sidebarPanel(
-      selectInput("factor", "Lifestyle factor:",
-                  choices = c("Physical Activity" = "PhysicalActivity",
-                              "BMI" = "BMI",
-                              "Diet Quality" = "DietQuality")),
+      selectInput("factor", "Lifestyle factor:", choices = lifestyle_choices),
       selectInput("assessment", "Cognitive or Functional Assessment:",
                   choices = c("Mini-mental State Exam" = "MMSE",
                               "Functional Assessment" ="FunctionalAssessment")),
