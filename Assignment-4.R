@@ -95,7 +95,7 @@ ui <- fluidPage(
         ),
         tabPanel("Summary Statistics",
                  ### Summary 1 of factor
-                 verbatimTextOutput("summary")
+                 tableOutput("summary")
                  
                  ## Add Summary 2 of Alz by factor
                  
@@ -156,9 +156,16 @@ server <- function(input, output) {
   })
   
   # Summary Statistics tab
-  ## Summary 1
-  output$summary <- renderPrint({
-    summary(filteredData()[[input$factor]])
+  ## Summary 1 - lifestyle factor by Diagnosis
+  output$summary <- renderTable({
+    filteredData() %>%
+      group_by(Diagnosis) %>%
+      summarise(n = n(),
+                Mean = mean(.data[[input$factor]], na.rm = TRUE),
+                SD = sd(.data[[input$factor]], na.rm = TRUE),
+                Median = median(.data[[input$factor]], na.rm = TRUE),
+                Min = min(.data[[input$factor]], na.rm = TRUE),
+                Max = max(.data[[input$factor]], na.rm = TRUE))
   })
   
   ## Summary 2
