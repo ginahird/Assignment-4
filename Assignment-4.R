@@ -4,7 +4,8 @@
 ################################################################################
 
 # Research Question:
-## ADD ##
+## Do adults who live a "healthier" lifestyle have a lower rate of Alzheimer's 
+## disease?
 
 ################################################################################
 # Load Packages
@@ -39,7 +40,14 @@ alz <- alz %>%
   )
 ####### ADD: Factor any additional variables as needed
 
+################################################################################
+# Input choices
+################################################################################
 
+#creating display labels for columns
+lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
+                       "BMI" = "BMI",
+                       "Diet Quality" = "DietQuality")
 ################################################################################
 # UI
 ################################################################################
@@ -51,10 +59,7 @@ ui <- fluidPage(
     
     # Inputs
     sidebarPanel(
-      selectInput("factor", "Lifestyle factor:",
-                  choices = c("Physical Activity" = "PhysicalActivity",
-                              "BMI" = "BMI",
-                              "Diet Quality" = "DietQuality")),
+      selectInput("factor", "Lifestyle factor:", choices = lifestyle_choices),
       selectInput("assessment", "Cognitive or Functional Assessment:",
                   choices = c("Mini-mental State Exam" = "MMSE",
                               "Functional Assessment" ="FunctionalAssessment")),
@@ -67,20 +72,34 @@ ui <- fluidPage(
     mainPanel(
       tabsetPanel(                            ###<- creating tabs
         tabPanel("About",
-                 p("To be added")
+                 h3("Research Question"),     ###<- creating header for About page
+                 p("Do adults who live a \"healthier\" lifestyle have a lower rate of Alzheimer's disease?"),
+                 
+                 h3("Data"),
+                 p("🧠 Alzheimer's Disease Dataset 🧠: Comprehensive Health Information for Alzheimer's Disease"),
+                 p("\"This dataset contains extensive health information for 2,149 patients, each uniquely identified with IDs ranging from 4751 to 6900. The dataset includes demographic details, lifestyle factors, medical history, clinical measurements, cognitive and functional assessments, symptoms, and a diagnosis of Alzheimer's Disease. The data is ideal for researchers and data scientists looking to explore factors associated with Alzheimer's, develop predictive models, and conduct statistical analyses.\""),
+                 p("https://www.kaggle.com/datasets/rabieelkharoua/alzheimers-disease-dataset")
         ),
         tabPanel("Plots",
-                 ### Plot 1 - boxplot of factor by Diagnosis
-                 plotOutput("plot1"),
-                 
-                 ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
-                 plotOutput("scatterplot")
+                 tabsetPanel(
+                   ### Plot 1 - boxplot of factor by Diagnosis
+                   tabPanel("Boxplot",
+                            plotOutput("plot1")
+                   ),
+                   
+                   ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
+                   tabPanel("Scatterplot",
+                            plotOutput("scatterplot")
+                   )
+                 )
         ),
         tabPanel("Summary Statistics",
                  ### Summary 1 of factor
-                 verbatimTextOutput("summary")
+                 h4(textOutput("summaryTitle")),
+                 tableOutput("summary"),
                  
-                 ## Add Summary 2 of Alz by factor
+                 ## Summary 2 - Alz rate by factor
+                 tableOutput("summary2")
                  
         ),
         tabPanel("Statistical Tests",
@@ -114,11 +133,18 @@ server <- function(input, output) {
   # Plots tab
   ## Plot 1 - boxplot of lifestyle factor by Diagnosis
   output$plot1 <- renderPlot({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    
+    # Big N for title and small n for axis label
+    N <- nrow(filteredData())
+    n <- table(filteredData()$Diagnosis)
+    x_labels <- setNames(paste0(names(n),"\n(n = ", n, ")"), names(n))
     ggplot(filteredData(), aes(x = Diagnosis, y = .data[[input$factor]], fill = Diagnosis)) +
       geom_boxplot() +
-      labs(title = paste0(input$factor, " by Alzheimer's Diagnosis"),
+      scale_x_discrete(labels = x_labels) +
+      labs(title = paste0(factor_label, " by Alzheimer's Diagnosis (N = ", N, ")"),
            x = "Alzheimer's Diagnosis",
-           y = input$factor) +
+           y = factor_label) +
       theme_minimal() +
       theme(legend.position = "none")
   })
@@ -132,12 +158,31 @@ server <- function(input, output) {
   })
   
   # Summary Statistics tab
-  ## Summary 1
-  output$summary <- renderPrint({
-    summary(filteredData()[[input$factor]])
+  ## Summary 1 - lifestyle factor by Diagnosis
+  output$summaryTitle <- renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    paste0(factor_label, " by Alzheimer's Diagnosis")
+  })
+  output$summary <- renderTable({
+    filteredData() %>%
+      group_by(Diagnosis) %>%
+      summarise(n = n(),
+                Mean = mean(.data[[input$factor]], na.rm = TRUE),
+                SD = sd(.data[[input$factor]], na.rm = TRUE),
+                Median = median(.data[[input$factor]], na.rm = TRUE),
+                Min = min(.data[[input$factor]], na.rm = TRUE),
+                Max = max(.data[[input$factor]], na.rm = TRUE))
   })
   
   ## Summary 2
+  output$summary2 <- renderTable({
+    filteredData() %>% 
+      mutate(Quartile = ntile(.data[[input$factor]], 4)) %>%
+      group_by(Quartile) %>%
+      summarise(N = n(),
+                "Alzheimer's (n)" = sum(Diagnosis == "Yes"),
+                "% Alzheimer's" = 100 * mean(Diagnosis == "Yes"))
+  })
   
   # Statistical Test tab
   ## Test 1
