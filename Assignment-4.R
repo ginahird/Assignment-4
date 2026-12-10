@@ -81,11 +81,17 @@ ui <- fluidPage(
                  p("https://www.kaggle.com/datasets/rabieelkharoua/alzheimers-disease-dataset")
         ),
         tabPanel("Plots",
-                 ### Plot 1 - boxplot of factor by Diagnosis
-                 plotOutput("plot1"),
-                 
-                 ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
-                 plotOutput("scatterplot")
+                 tabsetPanel(
+                   ### Plot 1 - boxplot of factor by Diagnosis
+                   tabPanel("Boxplot",
+                            plotOutput("plot1")
+                   ),
+                   
+                   ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
+                   tabPanel("Scatterplot",
+                            plotOutput("scatterplot")
+                   )
+                 )
         ),
         tabPanel("Summary Statistics",
                  ### Summary 1 of factor
