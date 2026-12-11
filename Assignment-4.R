@@ -48,6 +48,8 @@ alz <- alz %>%
 lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
                        "BMI" = "BMI",
                        "Diet Quality" = "DietQuality")
+assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
+                        "Functional Assessment" = "FunctionalAssessment")
 ################################################################################
 # UI
 ################################################################################
@@ -111,8 +113,17 @@ ui <- fluidPage(
                    variance = FALSE)."),
                  
                  ## Add Statistical Test 1 - t-test?
-                 verbatimTextOutput("ttest")
+                 verbatimTextOutput("ttest"),
                  ## Add Statistical Test 2 - chi-square?
+                 h4("Chi-square Test"),
+                 p("The following Chi-square Test assesses whether a significant
+                   difference exists between the observed and expected counts for 
+                   those with and without Alzheimer's among four categories of
+                   lifestyle factors (Quartile 1 reflects low relative BMI, 
+                   physical activity, and diet quality, whereas quartile 4
+                   represents high BMI, physical activity, and diet quality)."),
+                 tableOutput("contingency"),
+                 verbatimTextOutput("chisquare")
         )
       )
     )
@@ -133,18 +144,15 @@ server <- function(input, output) {
       select(Age, Gender, Diagnosis, all_of(c(input$factor, input$assessment))) %>%
       filter(Gender %in% input$gender,
              between(Age, input$age[1], input$age[2])) })
-    
+  #Data used for the two sample t-test, filtered by the lifestyle factor input 
+  #for non-Alzheimer's subgroup.  
   FactorbyDiagNo <- reactive({ 
     filteredData() %>% select(Diagnosis, input$factor) %>% filter(Diagnosis == "No") })
   
+  #Data used for the two sample t-test, filtered by the lifestyle factor input 
+  #for Alzheimer's subgroup. 
   FactorbyDiagYes <- reactive({ 
     filteredData() %>% select(Diagnosis, input$factor) %>% filter(Diagnosis == "Yes") })
-  
-  ttest_factors <- reactive({ 
-    t.test(FactorbyDiagNo()[[input$factor]], FactorbyDiagYes()[[input$factor]],
-           alternative = "two.sided",
-           var.equal = FALSE,
-           conf.level = .95) })
   
   # Plots tab
   ## Plot 1 - boxplot of lifestyle factor by Diagnosis
@@ -167,10 +175,17 @@ server <- function(input, output) {
   
   ## Plot 2 - scatterplot of lifestyle factor vs assessment, by Diagnosis
   output$scatterplot <- renderPlot({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    assessment_label <- names(assessment_choices)[assessment_choices == input$assessment]
+    N <- nrow(filteredData())
     ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]])) +
-      geom_point() +
-      labs(x = input$factor, y = input$assessment) +
-      facet_wrap(~ Diagnosis)
+      geom_point() + geom_smooth(method = "lm", se= FALSE) +
+      facet_wrap(~ Diagnosis) +
+      labs(title = paste0(assessment_label, " score by ", factor_label, " and Diagnosis (N = ", N, ")"),
+           x = factor_label,
+           y = assessment_label) +
+      theme_minimal() +
+      theme(legend.position = "none")
   })
   
   # Summary Statistics tab
@@ -202,9 +217,30 @@ server <- function(input, output) {
   
   # Statistical Test tab
   ## Test 1
-  output$ttest <- renderPrint({ttest_factors() })
+  ttest_factors <- reactive({ 
+    t.test(FactorbyDiagNo()[[input$factor]], FactorbyDiagYes()[[input$factor]],
+           alternative = "two.sided",
+           var.equal = FALSE,
+           conf.level = .95) })
+  
+ output$ttest <- renderPrint({ttest_factors() })
+ 
   ## Test 2
-}
+ contingency_table <- reactive ({ 
+    filteredData() %>%
+      mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
+                               levels = 1:4,
+                               labels = c("1", "2", "3", "4"))) %>%
+                                 group_by(Quartile) %>% 
+     summarise("Alzheimer's (n)" = sum(Diagnosis == "Yes"),
+               "non-Alzheimer's (n)" = sum(Diagnosis == "No"),
+               Total = n() ) })
+ 
+ output$contingency <- renderTable ({ contingency_table() })
+ 
+ output$chisquare <- renderText ({ 
+  })
+  }
 
 
 ################################################################################
