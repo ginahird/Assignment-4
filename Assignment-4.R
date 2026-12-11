@@ -13,7 +13,7 @@
 library(shiny)
 library(ggplot2)
 library(dplyr)
-
+library(ggpubr)
 
 ################################################################################
 # Load Data
@@ -179,9 +179,10 @@ server <- function(input, output) {
     assessment_label <- names(assessment_choices)[assessment_choices == input$assessment]
     N <- nrow(filteredData())
     ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]])) +
-      geom_point() + geom_smooth(method = "lm", se= FALSE) +
+      geom_point() + geom_smooth(method = "lm", se= FALSE) + 
+      stat_cor(aes(label = paste(after_stat(rr.label), after_stat(p.label), sep = "~`,`~")), label.y= -0.6) +
       facet_wrap(~ Diagnosis) +
-      labs(title = paste0(assessment_label, " score by ", factor_label, " and Diagnosis (N = ", N, ")"),
+      labs(title = paste0(assessment_label, " Score by ", factor_label, " and Diagnosis (N = ", N, ")"),
            x = factor_label,
            y = assessment_label) +
       theme_minimal() +
@@ -239,6 +240,7 @@ server <- function(input, output) {
  output$contingency <- renderTable ({ contingency_table() })
  
  output$chisquare <- renderText ({ 
+   
   })
   }
 
