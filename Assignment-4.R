@@ -103,10 +103,15 @@ ui <- fluidPage(
                  
         ),
         tabPanel("Statistical Tests",
-                 p("To be added")
+                 h4("Two-Sample T-test"),
+                 p("The following two-sample t-test assesses whether there is 
+                   a significant difference in the mean values of diet quality, 
+                   BMI, and physical activity between those with and without 
+                   Alzheimers (alternative = two-sided, alpha = 0.05, equal 
+                   variance = FALSE)."),
                  
                  ## Add Statistical Test 1 - t-test?
-                 
+                 verbatimTextOutput("ttest")
                  ## Add Statistical Test 2 - chi-square?
         )
       )
@@ -127,8 +132,19 @@ server <- function(input, output) {
     alz %>%
       select(Age, Gender, Diagnosis, all_of(c(input$factor, input$assessment))) %>%
       filter(Gender %in% input$gender,
-             between(Age, input$age[1], input$age[2]))
-  })
+             between(Age, input$age[1], input$age[2])) })
+    
+  FactorbyDiagNo <- reactive({ 
+    filteredData() %>% select(Diagnosis, input$factor) %>% filter(Diagnosis == "No") })
+  
+  FactorbyDiagYes <- reactive({ 
+    filteredData() %>% select(Diagnosis, input$factor) %>% filter(Diagnosis == "Yes") })
+  
+  ttest_factors <- reactive({ 
+    t.test(FactorbyDiagNo()[[input$factor]], FactorbyDiagYes()[[input$factor]],
+           alternative = "two.sided",
+           var.equal = FALSE,
+           conf.level = .95) })
   
   # Plots tab
   ## Plot 1 - boxplot of lifestyle factor by Diagnosis
@@ -186,7 +202,7 @@ server <- function(input, output) {
   
   # Statistical Test tab
   ## Test 1
-  
+  output$ttest <- renderPrint({ttest_factors() })
   ## Test 2
 }
 
