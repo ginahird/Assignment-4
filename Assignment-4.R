@@ -14,6 +14,7 @@ library(shiny)
 library(ggplot2)
 library(dplyr)
 library(ggpubr)
+library(shinythemes)
 
 ################################################################################
 # Load Data
@@ -50,12 +51,21 @@ lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
                        "Diet Quality" = "DietQuality")
 assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
                         "Functional Assessment" = "FunctionalAssessment")
+diag_colors <- c("No" = "#325D88", "Yes" = "#F47C3C")
 ################################################################################
 # UI
 ################################################################################
 
 ui <- fluidPage(
-  titlePanel("Alzheimer's Disease Data Explorer"),
+  theme = shinytheme("sandstone"),
+  
+  #Header
+  div(style = "background-color: #3E3F3A; color: white; padding: 20px 30px;
+      margin: 0 -15px 20px -15px;",
+      h2("Alzheimer's Disease Data Explorer", style = "margin: 0;"),
+      p("Do adults who live a \"healthier\" lifestyle have a lower rate of Alzheimer's disease?",
+        style = "margin: 6px 0 0; color: #DFD7CA;")
+      ),
   
   sidebarLayout(
     
@@ -63,8 +73,7 @@ ui <- fluidPage(
     sidebarPanel(
       selectInput("factor", "Lifestyle factor:", choices = lifestyle_choices),
       selectInput("assessment", "Cognitive or Functional Assessment:",
-                  choices = c("Mini-mental State Exam" = "MMSE",
-                              "Functional Assessment" ="FunctionalAssessment")),
+                  choices = assessment_choices),
       sliderInput("age", "Age Range: ", min=60, max=90, value = c(60, 90)),
       checkboxGroupInput("gender", "Choose Genders: ", choices = c("Male", "Female"),
                          selected = c("Male", "Female"))
@@ -85,12 +94,12 @@ ui <- fluidPage(
         tabPanel("Plots",
                  tabsetPanel(
                    ### Plot 1 - boxplot of factor by Diagnosis
-                   tabPanel("Boxplot",
+                   tabPanel("Box Plot",
                             plotOutput("plot1")
                    ),
                    
                    ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
-                   tabPanel("Scatterplot",
+                   tabPanel("Scatter Plot",
                             plotOutput("scatterplot"),
                             h4("Discussion"),
                             p("The scatter plots for assessment scores versus 
@@ -100,7 +109,11 @@ ui <- fluidPage(
                               wrapping by Diagnosis reveals that there may be a 
                               significant difference in assessment scores between
                               Diagnosis groups, irrespective of lifestyle factors.")
-                   )
+                   ),
+                   ### Plot 3 - Alzheimer's rate by quartile
+                   tabPanel("Bar Plot",
+                            plotOutput("barplot")
+                            )
                  )
         ),
         tabPanel("Summary Statistics",
@@ -109,20 +122,26 @@ ui <- fluidPage(
                  tableOutput("summary"),
                  
                  ## Summary 2 - Alz rate by factor
+                 h4(textOutput("summary2Title")),
                  tableOutput("summary2")
                  
         ),
         tabPanel("Statistical Tests",
+                 tabsetPanel(
+                   tabPanel("T-test",
+                 ## Statistical Test 1 - t-test
                  h4("Two-Sample T-test"),
                  p("The following two-sample t-test assesses whether there is 
                    a significant difference in the mean values of diet quality, 
                    BMI, and physical activity between those with and without 
                    Alzheimers (alternative = two-sided, alpha = 0.05, equal 
                    variance = FALSE)."),
+                 tableOutput("ttest"),
+                 h5(strong(textOutput("ttestResult")))
+                 ),
                  
-                 ## Add Statistical Test 1 - t-test?
-                 verbatimTextOutput("ttest"),
-                 ## Add Statistical Test 2 - chi-square?
+                 ## Statistical Test 2 - chi-square
+                 tabPanel("Chi-square Test",
                  h4("Chi-square Test"),
                  p("The following Chi-square Test assesses whether a significant
                    difference exists between the observed and expected counts for 
@@ -131,12 +150,16 @@ ui <- fluidPage(
                    physical activity, and diet quality, whereas quartile 4
                    represents high BMI, physical activity, and diet quality)."),
                  tableOutput("contingency"),
-                 verbatimTextOutput("chisquare")
+                 tableOutput("chisquare"),
+                 h5(strong(textOutput("chisqResult")))
+                 )
+                 )
         )
       )
     )
   )
 )
+
 
 
 ################################################################################
@@ -173,6 +196,7 @@ server <- function(input, output) {
     x_labels <- setNames(paste0(names(n),"\n(n = ", n, ")"), names(n))
     ggplot(filteredData(), aes(x = Diagnosis, y = .data[[input$factor]], fill = Diagnosis)) +
       geom_boxplot() +
+      scale_fill_manual(values=diag_colors)+
       scale_x_discrete(labels = x_labels) +
       labs(title = paste0(factor_label, " by Alzheimer's Diagnosis (N = ", N, ")"),
            x = "Alzheimer's Diagnosis",
@@ -186,8 +210,10 @@ server <- function(input, output) {
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     assessment_label <- names(assessment_choices)[assessment_choices == input$assessment]
     N <- nrow(filteredData())
-    ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]])) +
-      geom_point() + geom_smooth(method = "lm", se= FALSE) + 
+    ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]], color = Diagnosis)) +
+      geom_point() + 
+      geom_smooth(method = "lm", se= FALSE, color="#3E3F3A") +
+      scale_color_manual(values = diag_colors) +
       stat_cor(aes(label = paste(after_stat(rr.label), after_stat(p.label), sep = "~`,`~")), label.y= -0.6) +
       facet_wrap(~ Diagnosis) +
       labs(title = paste0(assessment_label, " Score by ", factor_label, " and Diagnosis (N = ", N, ")"),
@@ -195,6 +221,31 @@ server <- function(input, output) {
            y = assessment_label) +
       theme_minimal() +
       theme(legend.position = "none")
+  })
+  
+  ## Plot 3 - bar chart of Alzheimer's rate by quartile
+  output$barplot <- renderPlot({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    
+    barplot_data <- filteredData() %>%
+      mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
+                               levels = 1:4,
+                               labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
+      group_by(Quartile) %>%
+      summarise(n = n(),
+                pct_alz = 100 * mean(Diagnosis == "Yes"))
+    
+    N <- sum(barplot_data$n)
+    x_labels <- setNames(paste0(barplot_data$Quartile, "\n(n = ", barplot_data$n, ")"),
+                         barplot_data$Quartile)
+    
+      ggplot(barplot_data, aes(x = Quartile, y = pct_alz)) +
+      geom_col(fill = diag_colors["Yes"]) +
+        scale_x_discrete(labels=x_labels) +
+      labs(title = paste0("% with Alzheimer's by ", factor_label, " Quartile (N = ", N, ")"),
+           x = paste0(factor_label, " Quartile"),
+           y = "% with Alzheimer's") +
+      theme_minimal()
   })
   
   # Summary Statistics tab
@@ -215,11 +266,19 @@ server <- function(input, output) {
   })
   
   ## Summary 2
+  output$summary2Title <-renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    paste0("Alzheimer's Rate by ", factor_label, " Quartile")
+  })
   output$summary2 <- renderTable({
     filteredData() %>% 
-      mutate(Quartile = ntile(.data[[input$factor]], 4)) %>%
+      mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
+             levels = 1:4,
+             labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
       group_by(Quartile) %>%
-      summarise(N = n(),
+      summarise(Range = paste0(round(min(.data[[input$factor]]),1), "-",
+                               round(max(.data[[input$factor]]),1)),
+                N = n(),
                 "Alzheimer's (n)" = sum(Diagnosis == "Yes"),
                 "% Alzheimer's" = 100 * mean(Diagnosis == "Yes"))
   })
@@ -232,7 +291,31 @@ server <- function(input, output) {
            var.equal = FALSE,
            conf.level = .95) })
   
- output$ttest <- renderPrint({ttest_factors() })
+  output$ttest <- renderTable({
+    t <- ttest_factors()
+    data.frame(
+      "Mean (No Alzheimer's Diagnosis)" = round(t$estimate[1], 2),
+      "Mean (Alzheimer's Diagnosis)" = round(t$estimate[2], 2),
+      "Difference (No - Yes)" = round(t$estimate[1] - t$estimate[2], 2),
+      "95% CI" = paste0("(", round(t$conf.int[1],2), ", ", round(t$conf.int[2], 2), ")"),
+      "t" = round(t$statistic, 3),
+      "df" = round(t$parameter, 1),
+      "p-value" = signif(t$p.value, 3),
+      check.names = FALSE
+    )
+  })
+  
+  #Plain language explanation of Test 1
+  output$ttestResult <- renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    p <- ttest_factors()$p.value
+    
+    if (p<0.05){
+      paste0("Result: Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), ").")
+    } else {
+      paste0("Result: No Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), ").")
+    }
+  })
  
   ## Test 2
  contingency_table <- reactive ({ 
@@ -247,11 +330,34 @@ server <- function(input, output) {
  
  output$contingency <- renderTable ({ contingency_table() })
  
- output$chisquare <- renderText ({ 
-   
-  })
-  }
+chisq_data <- reactive({
+  df <- filteredData() %>%
+    mutate(Quartile = ntile(.data[[input$factor]], 4))
+  chisq.test(table(df$Quartile, df$Diagnosis))
+})
 
+output$chisquare <- renderTable({
+  c <- chisq_data()
+  data.frame(
+    "Chi-square (X²)" = round(c$statistic,3),
+    "df" = c$parameter,
+    "p-value" = signif(c$p.value,3),
+    check.names = FALSE
+  )
+})
+
+#Plain language explanation of Test 2
+output$chisqResult <- renderText({
+  factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+  p <- chisq_data()$p.value
+  
+  if (p<0.05){
+    paste0("Result: Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
+  } else {
+    paste0("Result: No Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
+  }
+})
+}
 
 ################################################################################
 # Run the app
