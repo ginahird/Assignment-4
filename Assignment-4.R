@@ -222,7 +222,9 @@ server <- function(input, output) {
   })
   output$summary2 <- renderTable({
     filteredData() %>% 
-      mutate(Quartile = ntile(.data[[input$factor]], 4)) %>%
+      mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
+             levels = 1:4,
+             labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
       group_by(Quartile) %>%
       summarise(N = n(),
                 "Alzheimer's (n)" = sum(Diagnosis == "Yes"),
