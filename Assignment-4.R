@@ -14,6 +14,7 @@ library(shiny)
 library(ggplot2)
 library(dplyr)
 library(ggpubr)
+library(shinythemes)
 
 ################################################################################
 # Load Data
@@ -55,6 +56,7 @@ assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
 ################################################################################
 
 ui <- fluidPage(
+  theme = shinytheme("sandstone"),
   titlePanel("Alzheimer's Disease Data Explorer"),
   
   sidebarLayout(
