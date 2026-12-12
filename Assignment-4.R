@@ -101,14 +101,7 @@ ui <- fluidPage(
                    ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
                    tabPanel("Scatter Plot",
                             plotOutput("scatterplot"),
-                            h4("Discussion"),
-                            p("The scatter plots for assessment scores versus 
-                              lifestyle factor values show that there is not 
-                              much evidence of an association between Lifestyle 
-                              Factors and Cognitive/Functional scores. Facet 
-                              wrapping by Diagnosis reveals that there may be a 
-                              significant difference in assessment scores between
-                              Diagnosis groups, irrespective of lifestyle factors.")
+                            h4("Discussion")
                    ),
                    ### Plot 3 - Alzheimer's rate by quartile
                    tabPanel("Bar Plot",
