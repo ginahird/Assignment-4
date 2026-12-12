@@ -336,7 +336,15 @@ chisq_data <- reactive({
   chisq.test(table(df$Quartile, df$Diagnosis))
 })
 
-output$chisquare <- renderPrint({chisq_data()})
+output$chisquare <- renderTable({
+  c <- chisq_data()
+  data.frame(
+    "Chi-square (X²)" = round(c$statistic,3),
+    "df" = c$parameter,
+    "p-value" = signif(c$p.value,3),
+    check.names = FALSE
+  )
+})
 
 #Plain language explanation of Test 2
 output$chisqResult <- renderText({
