@@ -57,7 +57,14 @@ assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
 
 ui <- fluidPage(
   theme = shinytheme("sandstone"),
-  titlePanel("Alzheimer's Disease Data Explorer"),
+  
+  #Header
+  div(style = "background-color: #3E3F3A; color: white; padding: 20px 30px;
+      margin: 0 -15px 20px -15px;",
+      h2("Alzheimer's Disease Data Explorer", style = "margin: 0;"),
+      p("Do adults who live a \"healthier\" lifestyle have a lower rate of Alzheimer's disease?",
+        style = "margin: 6px 0 0; color: #DFD7CA;")
+      ),
   
   sidebarLayout(
     
