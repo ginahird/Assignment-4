@@ -247,8 +247,10 @@ server <- function(input, output) {
  
  output$contingency <- renderTable ({ contingency_table() })
  
- output$chisquare <- renderText ({ 
-   
+ output$chisquare <- renderPrint ({ 
+   df <- filteredData() %>%
+     mutate(Quartile = ntile(.data[[input$factor]],4))
+   chisq.test(table(df$Quartile, df$Diagnosis))
   })
   }
 
