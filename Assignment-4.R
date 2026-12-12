@@ -127,17 +127,21 @@ ui <- fluidPage(
                  
         ),
         tabPanel("Statistical Tests",
+                 tabsetPanel(
+                   tabPanel("T-test",
+                 ## Statistical Test 1 - t-test
                  h4("Two-Sample T-test"),
                  p("The following two-sample t-test assesses whether there is 
                    a significant difference in the mean values of diet quality, 
                    BMI, and physical activity between those with and without 
                    Alzheimers (alternative = two-sided, alpha = 0.05, equal 
                    variance = FALSE)."),
-                 
-                 ## Add Statistical Test 1 - t-test?
                  verbatimTextOutput("ttest"),
-                 h5(strong(textOutput("ttestResult"))),
-                 ## Add Statistical Test 2 - chi-square?
+                 h5(strong(textOutput("ttestResult")))
+                 ),
+                 
+                 ## Statistical Test 2 - chi-square
+                 tabPanel("Chi-square Test",
                  h4("Chi-square Test"),
                  p("The following Chi-square Test assesses whether a significant
                    difference exists between the observed and expected counts for 
@@ -147,11 +151,14 @@ ui <- fluidPage(
                    represents high BMI, physical activity, and diet quality)."),
                  tableOutput("contingency"),
                  verbatimTextOutput("chisquare")
+                 )
+                 )
         )
       )
     )
   )
 )
+
 
 
 ################################################################################
