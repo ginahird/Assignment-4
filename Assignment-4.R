@@ -150,7 +150,8 @@ ui <- fluidPage(
                    physical activity, and diet quality, whereas quartile 4
                    represents high BMI, physical activity, and diet quality)."),
                  tableOutput("contingency"),
-                 verbatimTextOutput("chisquare")
+                 verbatimTextOutput("chisquare"),
+                 h5(strong(textOutput("chisqResult")))
                  )
                  )
         )
@@ -317,13 +318,26 @@ server <- function(input, output) {
  
  output$contingency <- renderTable ({ contingency_table() })
  
- output$chisquare <- renderPrint ({ 
-   df <- filteredData() %>%
-     mutate(Quartile = ntile(.data[[input$factor]],4))
-   chisq.test(table(df$Quartile, df$Diagnosis))
-  })
-  }
+chisq_data <- reactive({
+  df <- filteredData() %>%
+    mutate(Quartile = ntile(.data[[input$factor]], 4))
+  chisq.test(table(df$Quartile, df$Diagnosis))
+})
 
+output$chisquare <- renderPrint({chisq_data()})
+
+#Plain language explanation of Test 2
+output$chisqResult <- renderText({
+  factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+  p <- chisq_data()$p.value
+  
+  if (p<0.05){
+    paste0("Result: Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
+  } else {
+    paste0("Result: No Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
+  }
+})
+}
 
 ################################################################################
 # Run the app
