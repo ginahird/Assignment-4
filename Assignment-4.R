@@ -94,12 +94,12 @@ ui <- fluidPage(
         tabPanel("Plots",
                  tabsetPanel(
                    ### Plot 1 - boxplot of factor by Diagnosis
-                   tabPanel("Boxplot",
+                   tabPanel("Box Plot",
                             plotOutput("plot1")
                    ),
                    
                    ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
-                   tabPanel("Scatterplot",
+                   tabPanel("Scatter Plot",
                             plotOutput("scatterplot"),
                             h4("Discussion"),
                             p("The scatter plots for assessment scores versus 
@@ -109,7 +109,11 @@ ui <- fluidPage(
                               wrapping by Diagnosis reveals that there may be a 
                               significant difference in assessment scores between
                               Diagnosis groups, irrespective of lifestyle factors.")
-                   )
+                   ),
+                   ### Plot 3 - Alzheimer's rate by quartile
+                   tabPanel("Bar Plot",
+                            plotOutput("barplot")
+                            )
                  )
         ),
         tabPanel("Summary Statistics",
@@ -205,6 +209,24 @@ server <- function(input, output) {
            y = assessment_label) +
       theme_minimal() +
       theme(legend.position = "none")
+  })
+  
+  ## Plot 3 - bar chart of Alzheimer's rate by quartile
+  output$barplot <- renderPlot({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    
+    filteredData() %>%
+      mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
+                               levels = 1:4,
+                               labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
+      group_by(Quartile) %>%
+      summarise(pct_alz = 100 * mean(Diagnosis == "Yes")) %>%
+      ggplot(aes(x = Quartile, y = pct_alz)) +
+      geom_col() +
+      labs(title = paste0("% with Alzheimer's by ", factor_label, " Quartile"),
+           x = paste0(factor_label, "Quartile"),
+           y = "% with Alzheimer's") +
+      theme_minimal()
   })
   
   # Summary Statistics tab
