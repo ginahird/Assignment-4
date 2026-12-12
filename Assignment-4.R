@@ -48,7 +48,9 @@ alz <- alz %>%
 #creating display labels for columns
 lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
                        "BMI" = "BMI",
-                       "Diet Quality" = "DietQuality")
+                       "Diet Quality" = "DietQuality",
+                       "Sleep Quality" = "SleepQuality")
+
 assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
                         "Functional Assessment" = "FunctionalAssessment")
 diag_colors <- c("No" = "#325D88", "Yes" = "#F47C3C")
@@ -125,7 +127,7 @@ ui <- fluidPage(
                  h4("Two-Sample T-test"),
                  p("The following two-sample t-test assesses whether there is 
                    a significant difference in the mean values of diet quality, 
-                   BMI, and physical activity between those with and without 
+                   BMI, sleep quality, and physical activity between those with and without 
                    Alzheimers (alternative = two-sided, alpha = 0.05, equal 
                    variance = FALSE)."),
                  tableOutput("ttest"),
@@ -139,8 +141,8 @@ ui <- fluidPage(
                    difference exists between the observed and expected counts for 
                    those with and without Alzheimer's among four categories of
                    lifestyle factors (Quartile 1 reflects low relative BMI, 
-                   physical activity, and diet quality, whereas quartile 4
-                   represents high BMI, physical activity, and diet quality)."),
+                   physical activity, sleep quality, and diet quality, whereas quartile 4
+                   represents high BMI, physical activity, sleep quality and diet quality)."),
                  tableOutput("contingency"),
                  tableOutput("chisquare"),
                  h5(strong(textOutput("chisqResult")))
