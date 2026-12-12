@@ -100,8 +100,7 @@ ui <- fluidPage(
                    
                    ### Plot 2 - scatterplot of factor vs assessment, faceted by Diagnosis
                    tabPanel("Scatter Plot",
-                            plotOutput("scatterplot"),
-                            h4("Discussion")
+                            plotOutput("scatterplot")
                    ),
                    ### Plot 3 - Alzheimer's rate by quartile
                    tabPanel("Bar Plot",
