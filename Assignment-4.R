@@ -136,7 +136,7 @@ ui <- fluidPage(
                    BMI, and physical activity between those with and without 
                    Alzheimers (alternative = two-sided, alpha = 0.05, equal 
                    variance = FALSE)."),
-                 verbatimTextOutput("ttest"),
+                 tableOutput("ttest"),
                  h5(strong(textOutput("ttestResult")))
                  ),
                  
@@ -150,7 +150,7 @@ ui <- fluidPage(
                    physical activity, and diet quality, whereas quartile 4
                    represents high BMI, physical activity, and diet quality)."),
                  tableOutput("contingency"),
-                 verbatimTextOutput("chisquare"),
+                 tableOutput("chisquare"),
                  h5(strong(textOutput("chisqResult")))
                  )
                  )
@@ -291,7 +291,19 @@ server <- function(input, output) {
            var.equal = FALSE,
            conf.level = .95) })
   
-  output$ttest <- renderPrint({ttest_factors() })
+  output$ttest <- renderTable({
+    t <- ttest_factors()
+    data.frame(
+      "Mean (No Alzheimer's Diagnosis)" = round(t$estimate[1], 2),
+      "Mean (Alzheimer's Diagnosis)" = round(t$estimate[2], 2),
+      "Difference (No - Yes)" = round(t$estimate[1] - t$estimate[2], 2),
+      "95% CI" = paste0("(", round(t$conf.int[1],2), ", ", round(t$conf.int[2], 2), ")"),
+      "t" = round(t$statistic, 3),
+      "df" = round(t$parameter, 1),
+      "p-value" = signif(t$p.value, 3),
+      check.names = FALSE
+    )
+  })
   
   #Plain language explanation of Test 1
   output$ttestResult <- renderText({
