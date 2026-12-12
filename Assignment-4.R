@@ -109,6 +109,7 @@ ui <- fluidPage(
                  tableOutput("summary"),
                  
                  ## Summary 2 - Alz rate by factor
+                 h4(textOutput("summary2Title")),
                  tableOutput("summary2")
                  
         ),
@@ -215,6 +216,10 @@ server <- function(input, output) {
   })
   
   ## Summary 2
+  output$summary2Title <-renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    paste0("Alzheimer's Rate by ", factor_label, " Quartile")
+  })
   output$summary2 <- renderTable({
     filteredData() %>% 
       mutate(Quartile = ntile(.data[[input$factor]], 4)) %>%
