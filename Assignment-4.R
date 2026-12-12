@@ -51,6 +51,7 @@ lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
                        "Diet Quality" = "DietQuality")
 assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
                         "Functional Assessment" = "FunctionalAssessment")
+diag_colors <- c("No" = "#325D88", "Yes" = "#F47C3C")
 ################################################################################
 # UI
 ################################################################################
@@ -72,8 +73,7 @@ ui <- fluidPage(
     sidebarPanel(
       selectInput("factor", "Lifestyle factor:", choices = lifestyle_choices),
       selectInput("assessment", "Cognitive or Functional Assessment:",
-                  choices = c("Mini-mental State Exam" = "MMSE",
-                              "Functional Assessment" ="FunctionalAssessment")),
+                  choices = assessment_choices),
       sliderInput("age", "Age Range: ", min=60, max=90, value = c(60, 90)),
       checkboxGroupInput("gender", "Choose Genders: ", choices = c("Male", "Female"),
                          selected = c("Male", "Female"))
@@ -187,6 +187,7 @@ server <- function(input, output) {
     x_labels <- setNames(paste0(names(n),"\n(n = ", n, ")"), names(n))
     ggplot(filteredData(), aes(x = Diagnosis, y = .data[[input$factor]], fill = Diagnosis)) +
       geom_boxplot() +
+      scale_fill_manual(values=diag_colors)+
       scale_x_discrete(labels = x_labels) +
       labs(title = paste0(factor_label, " by Alzheimer's Diagnosis (N = ", N, ")"),
            x = "Alzheimer's Diagnosis",
@@ -200,8 +201,10 @@ server <- function(input, output) {
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     assessment_label <- names(assessment_choices)[assessment_choices == input$assessment]
     N <- nrow(filteredData())
-    ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]])) +
-      geom_point() + geom_smooth(method = "lm", se= FALSE) + 
+    ggplot(filteredData(), aes(x = .data[[input$factor]], y = .data[[input$assessment]], color = Diagnosis)) +
+      geom_point() + 
+      geom_smooth(method = "lm", se= FALSE, color="#3E3F3A") +
+      scale_color_manual(values = diag_colors) +
       stat_cor(aes(label = paste(after_stat(rr.label), after_stat(p.label), sep = "~`,`~")), label.y= -0.6) +
       facet_wrap(~ Diagnosis) +
       labs(title = paste0(assessment_label, " Score by ", factor_label, " and Diagnosis (N = ", N, ")"),
@@ -228,7 +231,7 @@ server <- function(input, output) {
                          barplot_data$Quartile)
     
       ggplot(barplot_data, aes(x = Quartile, y = pct_alz)) +
-      geom_col() +
+      geom_col(fill = diag_colors["Yes"]) +
         scale_x_discrete(labels=x_labels) +
       labs(title = paste0("% with Alzheimer's by ", factor_label, " Quartile (N = ", N, ")"),
            x = paste0(factor_label, " Quartile"),
