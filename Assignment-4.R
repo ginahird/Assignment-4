@@ -226,7 +226,9 @@ server <- function(input, output) {
              levels = 1:4,
              labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
       group_by(Quartile) %>%
-      summarise(N = n(),
+      summarise(Range = paste0(round(min(.data[[input$factor]]),1), "-",
+                               round(max(.data[[input$factor]]),1)),
+                N = n(),
                 "Alzheimer's (n)" = sum(Diagnosis == "Yes"),
                 "% Alzheimer's" = 100 * mean(Diagnosis == "Yes"))
   })
