@@ -215,16 +215,23 @@ server <- function(input, output) {
   output$barplot <- renderPlot({
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     
-    filteredData() %>%
+    barplot_data <- filteredData() %>%
       mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
                                levels = 1:4,
                                labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
       group_by(Quartile) %>%
-      summarise(pct_alz = 100 * mean(Diagnosis == "Yes")) %>%
-      ggplot(aes(x = Quartile, y = pct_alz)) +
+      summarise(n = n(),
+                pct_alz = 100 * mean(Diagnosis == "Yes"))
+    
+    N <- sum(barplot_data$n)
+    x_labels <- setNames(paste0(barplot_data$Quartile, "\n(n = ", barplot_data$n, ")"),
+                         barplot_data$Quartile)
+    
+      ggplot(barplot_data, aes(x = Quartile, y = pct_alz)) +
       geom_col() +
-      labs(title = paste0("% with Alzheimer's by ", factor_label, " Quartile"),
-           x = paste0(factor_label, "Quartile"),
+        scale_x_discrete(labels=x_labels) +
+      labs(title = paste0("% with Alzheimer's by ", factor_label, " Quartile (N = ", N, ")"),
+           x = paste0(factor_label, " Quartile"),
            y = "% with Alzheimer's") +
       theme_minimal()
   })
