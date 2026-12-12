@@ -136,6 +136,7 @@ ui <- fluidPage(
                  
                  ## Add Statistical Test 1 - t-test?
                  verbatimTextOutput("ttest"),
+                 h5(strong(textOutput("ttestResult"))),
                  ## Add Statistical Test 2 - chi-square?
                  h4("Chi-square Test"),
                  p("The following Chi-square Test assesses whether a significant
@@ -282,7 +283,19 @@ server <- function(input, output) {
            var.equal = FALSE,
            conf.level = .95) })
   
- output$ttest <- renderPrint({ttest_factors() })
+  output$ttest <- renderPrint({ttest_factors() })
+  
+  #Plain language explanation of Test 1
+  output$ttestResult <- renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    p <- ttest_factors()$p.value
+    
+    if (p<0.05){
+      paste0("Result: Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), ").")
+    } else {
+      paste0("Result: No Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), ").")
+    }
+  })
  
   ## Test 2
  contingency_table <- reactive ({ 
