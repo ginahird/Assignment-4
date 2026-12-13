@@ -1,0 +1,13 @@
+name: Assignment-4
+title: Assignment-4
+username: ghird
+account: ghird
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18594898
+appGuid:
+bundleId: 12942507
+url: https://ghird.shinyapps.io/Assignment-4/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
