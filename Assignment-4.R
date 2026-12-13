@@ -169,7 +169,8 @@ ui <- fluidPage(
                             wellPanel(
                               h4("Chi-square Test"),
                               p(textOutput("chisqdescription")),
-                              p(textOutput("bminote")),
+                              p(textOutput("chisqdescription2")),
+                              div(textOutput("bminote"), style = "font-style: italic;"),
                               tableOutput("contingency"),
                               tableOutput("chisquare"),
                               h5(strong(textOutput("chisqResult")))
@@ -388,6 +389,11 @@ server <- function(input, output) {
     paste0("The following Chi-square Test assesses whether a significant
                    difference exists between the observed and expected counts for 
                    those with and without Alzheimer's across ", factor_label, " quartiles (Q1 = lowest ", factor_label, ", Q4 = highest ", factor_label, ").")
+  })
+  output$chisqdescription2 <- renderText({
+    min_expected <- min(chisq_data()$expected)
+    paste0("Chi-squared assumes that all counts are at least 5. Here the smallest expected count is ", round(min_expected, 1),
+           " so conditions are ", ifelse(min_expected>=5, "met.", "not met and interpretations may not be reliable."))
   })
   
   ## highlighting for viewer that high BMI is not good, like the other factors
