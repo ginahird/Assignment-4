@@ -156,7 +156,8 @@ ui <- fluidPage(
                             ## Statistical Test 1 - t-test
                             wellPanel(
                               h4("Two-Sample T-test"),
-                              p(textOutput("ttestdescription")),
+                              textOutput("ttestdescription"),
+                              textOutput("ttestdescription2"),
                               tableOutput("ttest"),
                               h5(strong(textOutput("ttestResult")))
                             )
@@ -330,6 +331,14 @@ server <- function(input, output) {
            a significant difference in the mean ", factor_label, 
            " between those with and without Alzheimer's (alternative = 
            two-sided, alpha = 0.05, equal variance = FALSE).")
+    
+  })  
+  output$ttestdescription2 <- renderText({
+    n_no <- length(FactorbyDiagNo()[[input$factor]])
+    n_yes <- length(FactorbyDiagYes()[[input$factor]])
+    paste0("Group sizes are n = ",
+           n_no, " (No Alzheimer's) and n = ", n_yes, " (Alzheimer's) so the Central Limit Theorem applies (n > 30) and the sample means are approximately normal. Welch's t-test is used so equal variance is not assumed.")
+    
   })
   ## Test 1
   ttest_factors <- reactive({ 
