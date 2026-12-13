@@ -52,7 +52,11 @@ lifestyle_choices <- c("Physical Activity" = "PhysicalActivity",
 
 assessment_choices <- c("Mini-Mental State Exam" = "MMSE",
                         "Functional Assessment" = "FunctionalAssessment")
+
 diag_colors <- c("No" = "#325D88", "Yes" = "#F47C3C")
+
+plot_theme <- theme_minimal(base_size = 14) +
+  theme(plot.title = element_text(face = "bold", size = 16))
 ################################################################################
 # UI
 ################################################################################
@@ -196,7 +200,7 @@ server <- function(input, output) {
       labs(title = paste0(factor_label, " by Alzheimer's Diagnosis (N = ", N, ")"),
            x = "Alzheimer's Diagnosis",
            y = factor_label) +
-      theme_minimal() +
+      plot_theme +
       theme(legend.position = "none")
   })
   
@@ -214,7 +218,7 @@ server <- function(input, output) {
       labs(title = paste0(assessment_label, " Score by ", factor_label, " and Diagnosis (N = ", N, ")"),
            x = factor_label,
            y = assessment_label) +
-      theme_minimal() +
+      plot_theme +
       theme(legend.position = "none")
   })
   
@@ -240,7 +244,7 @@ server <- function(input, output) {
       labs(title = paste0("% with Alzheimer's by ", factor_label, " Quartile (N = ", N, ")"),
            x = paste0(factor_label, " Quartile"),
            y = "% with Alzheimer's") +
-      theme_minimal()
+      plot_theme
   })
   
   # Summary Statistics tab
