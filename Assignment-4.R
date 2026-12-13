@@ -111,7 +111,8 @@ ui <- fluidPage(
                     p("Use the side panel to choose a lifestyle factor to stratify by Alzheimer's diagnosis and choose a cognitive/functional assessment; the data can further filter participants by age range and gender. All outputs across all tabs will be automatically updated based on the selected inputs."),
                     p(strong("Plots:"), "a box plot of the selected lifestyle factor by Alzheimer's diagnosis, a scatter plot of the selected lifestyle factor against the selected assessment score, and a bar plot with the percentage of patients with an Alzheimer's diagnosis in each quartile of the lifestyle factor."),
                     p(strong("Summary Statistics:"), " descriptive statistics for the selected lifestyle factor by Alzheimer's diagnosis and the Alzheimer's rate for each quartile."),
-                    p(strong("Statistical Tests:"), "a two sample t-test comparing the selected lifestyle factor between Alzheimer's diagnosis groups, and a chi-square test of whether the Alzheimer's rate differs across quartiles. Both tests provide a plain language read-out of the findings.")
+                    p(strong("Statistical Tests:"), "a two sample t-test comparing the selected lifestyle factor between Alzheimer's diagnosis groups, and a chi-square test of whether the Alzheimer's rate differs across quartiles. Both tests provide a plain language read-out of the findings with the relative effect size."),
+                    p(strong("Data:"), "a table of the data filtered by current selections, sortable and searchable; a .csv of the current table is downloadable via the button.")
                  )
         ),
         tabPanel("Plots",
@@ -392,7 +393,7 @@ server <- function(input, output) {
   })
   output$chisqdescription2 <- renderText({
     min_expected <- min(chisq_data()$expected)
-    paste0("Chi-squared assumes that all counts are at least 5. Here the smallest expected count is ", round(min_expected, 1),
+    paste0("Chi-squared assumes that all expected counts are at least 5. Here, the smallest expected count is ", round(min_expected, 1),
            " so conditions are ", ifelse(min_expected>=5, "met.", "not met and interpretations may not be reliable."))
   })
   
