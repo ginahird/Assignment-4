@@ -177,6 +177,8 @@ ui <- fluidPage(
                  wellPanel(
                    h4("Filtered Data"),
                    p("The data being presented is filtered by the current age and gender selections."),
+                   downloadButton("downloadData", "Download filtered data (.csv)"),
+                   br(), br(),
                    DTOutput("dataTable")
                  )
         )
@@ -417,6 +419,12 @@ server <- function(input, output) {
   output$dataTable <-renderDT({
     filteredData()
   }, options = list(pageLength = 10))
+  
+  ## Download button
+  output$downloadData <- downloadHandler(
+    filename = function() { "filtered_alzheimers_data.csv"},
+    content = function(file) {write.csv(filteredData(), file, row.names = FALSE)}
+  )
 }
 
 ################################################################################
