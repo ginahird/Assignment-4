@@ -134,6 +134,7 @@ ui <- fluidPage(
                  tabPanel("Chi-square Test",
                  h4("Chi-square Test"),
                  p(textOutput("chisqdescription")),
+                 p(textOutput("bminote")),
                  tableOutput("contingency"),
                  tableOutput("chisquare"),
                  h5(strong(textOutput("chisqResult")))
@@ -320,6 +321,15 @@ server <- function(input, output) {
     paste0("The following Chi-square Test assesses whether a significant
                    difference exists between the observed and expected counts for 
                    those with and without Alzheimer's across ", factor_label, " quartiles (Q1 = lowest ", factor_label, ", Q4 = highest ", factor_label, ").")
+  })
+  
+  ## highlighting for viewer that high BMI is not good, like the other factors
+  output$bminote <- renderText({
+  if (input$factor == "BMI"){
+    "Note: unlike the other lifestyle factors, a healthy BMI typically falls in the middle of the range, rather than higher or lower being healthier."
+  } else {
+    ""
+  }
   })
   ## Test 2
  contingency_table <- reactive ({ 
