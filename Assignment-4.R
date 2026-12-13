@@ -126,9 +126,9 @@ ui <- fluidPage(
                  ## Statistical Test 1 - t-test
                  h4("Two-Sample T-test"),
                  p("The following two-sample t-test assesses whether there is 
-                   a significant difference in the mean values of diet quality, 
-                   BMI, sleep quality, and physical activity between those with and without 
-                   Alzheimers (alternative = two-sided, alpha = 0.05, equal 
+                   a significant difference in the mean values of the selected 
+                   lifestyle factor between those with and without 
+                   Alzheimer's (alternative = two-sided, alpha = 0.05, equal 
                    variance = FALSE)."),
                  tableOutput("ttest"),
                  h5(strong(textOutput("ttestResult")))
@@ -139,10 +139,8 @@ ui <- fluidPage(
                  h4("Chi-square Test"),
                  p("The following Chi-square Test assesses whether a significant
                    difference exists between the observed and expected counts for 
-                   those with and without Alzheimer's among four categories of
-                   lifestyle factors (Quartile 1 reflects low relative BMI, 
-                   physical activity, sleep quality, and diet quality, whereas quartile 4
-                   represents high BMI, physical activity, sleep quality and diet quality)."),
+                   those with and without Alzheimer's across quartiles of the selected
+                   lifestyle factor (Q1 = lowest values, Q4 = highest values)."),
                  tableOutput("contingency"),
                  tableOutput("chisquare"),
                  h5(strong(textOutput("chisqResult")))
