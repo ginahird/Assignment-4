@@ -125,11 +125,7 @@ ui <- fluidPage(
                    tabPanel("T-test",
                  ## Statistical Test 1 - t-test
                  h4("Two-Sample T-test"),
-                 p("The following two-sample t-test assesses whether there is 
-                   a significant difference in the mean values of the selected 
-                   lifestyle factor between those with and without 
-                   Alzheimer's (alternative = two-sided, alpha = 0.05, equal 
-                   variance = FALSE)."),
+                 p(textOutput("ttestdescription")),
                  tableOutput("ttest"),
                  h5(strong(textOutput("ttestResult")))
                  ),
@@ -137,10 +133,7 @@ ui <- fluidPage(
                  ## Statistical Test 2 - chi-square
                  tabPanel("Chi-square Test",
                  h4("Chi-square Test"),
-                 p("The following Chi-square Test assesses whether a significant
-                   difference exists between the observed and expected counts for 
-                   those with and without Alzheimer's across quartiles of the selected
-                   lifestyle factor (Q1 = lowest values, Q4 = highest values)."),
+                 p(textOutput("chisqdescription")),
                  tableOutput("contingency"),
                  tableOutput("chisquare"),
                  h5(strong(textOutput("chisqResult")))
@@ -280,6 +273,14 @@ server <- function(input, output) {
   })
   
   # Statistical Test tab
+  ## Test 1 description
+  output$ttestdescription <- renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    paste0("The following two-sample t-test assesses whether there is 
+                   a significant difference in the mean ", factor_label, 
+                   " between those with and without Alzheimer's (alternative = 
+                   two-sided, alpha = 0.05, equal variance = FALSE).")
+  })
   ## Test 1
   ttest_factors <- reactive({ 
     t.test(FactorbyDiagNo()[[input$factor]], FactorbyDiagYes()[[input$factor]],
@@ -313,6 +314,13 @@ server <- function(input, output) {
     }
   })
  
+  ## Test 2 Description
+  output$chisqdescription <- renderText({
+    factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
+    paste0("The following Chi-square Test assesses whether a significant
+                   difference exists between the observed and expected counts for 
+                   those with and without Alzheimer's across ", factor_label, " quartiles (Q1 = lowest ", factor_label, ", Q4 = highest ", factor_label, ").")
+  })
   ## Test 2
  contingency_table <- reactive ({ 
     filteredData() %>%
