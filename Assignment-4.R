@@ -17,6 +17,7 @@ library(ggpubr)
 library(shinythemes)
 library(DT)
 library(effsize)
+library(effectsize)
 
 ################################################################################
 # Load Data
@@ -407,12 +408,20 @@ server <- function(input, output) {
     chisq.test(table(df$Quartile, df$Diagnosis))
   })
   
+  cramers_v_factor <- reactive({
+    v <- cramers_v(chisq_data()$observed, adjust = FALSE)$Cramers_v
+    list(v = v, magnitude = as.character(interpret_cramers_v(v, rules = "cohen1988")))
+  })
+  
   output$chisquare <- renderTable({
     c <- chisq_data()
+    v <- cramers_v_factor()
     data.frame(
       "Chi-square (X²)" = round(c$statistic,3),
       "df" = c$parameter,
       "p-value" = signif(c$p.value,3),
+      "Cramér's V" = round(v$v, 3),
+      "Effect size" = v$magnitude,
       check.names = FALSE
     )
   }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
@@ -421,9 +430,10 @@ server <- function(input, output) {
   output$chisqResult <- renderText({
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     p <- chisq_data()$p.value
+    v <- cramers_v_factor()
     
     if (p<0.05){
-      paste0("Result: Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
+      paste0("Result: Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), "); the effect size of this finding is ", v$magnitude, " (V = ", round(v$v, 3), ").")
     } else {
       paste0("Result: No Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
     }
