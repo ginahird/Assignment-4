@@ -137,21 +137,27 @@ ui <- fluidPage(
         tabPanel("Statistical Tests",
                  tabsetPanel(
                    tabPanel("T-test",
+                            br(),
                             ## Statistical Test 1 - t-test
-                            h4("Two-Sample T-test"),
-                            p(textOutput("ttestdescription")),
-                            tableOutput("ttest"),
-                            h5(strong(textOutput("ttestResult")))
+                            wellPanel(
+                              h4("Two-Sample T-test"),
+                              p(textOutput("ttestdescription")),
+                              tableOutput("ttest"),
+                              h5(strong(textOutput("ttestResult")))
+                            )
                    ),
                    
                    ## Statistical Test 2 - chi-square
                    tabPanel("Chi-square Test",
-                            h4("Chi-square Test"),
-                            p(textOutput("chisqdescription")),
-                            p(textOutput("bminote")),
-                            tableOutput("contingency"),
-                            tableOutput("chisquare"),
-                            h5(strong(textOutput("chisqResult")))
+                            br(),
+                            wellPanel(
+                              h4("Chi-square Test"),
+                              p(textOutput("chisqdescription")),
+                              p(textOutput("bminote")),
+                              tableOutput("contingency"),
+                              tableOutput("chisquare"),
+                              h5(strong(textOutput("chisqResult")))
+                            )
                    )
                  )
         )
@@ -316,7 +322,7 @@ server <- function(input, output) {
       "p-value" = signif(t$p.value, 3),
       check.names = FALSE
     )
-  })
+  }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
   
   #Plain language explanation of Test 1
   output$ttestResult <- renderText({
@@ -357,7 +363,7 @@ server <- function(input, output) {
                 "non-Alzheimer's (n)" = sum(Diagnosis == "No"),
                 Total = n() ) })
   
-  output$contingency <- renderTable ({ contingency_table() })
+  output$contingency <- renderTable ({ contingency_table() }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
   
   chisq_data <- reactive({
     df <- filteredData() %>%
@@ -373,7 +379,7 @@ server <- function(input, output) {
       "p-value" = signif(c$p.value,3),
       check.names = FALSE
     )
-  })
+  }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
   
   #Plain language explanation of Test 2
   output$chisqResult <- renderText({
