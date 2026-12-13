@@ -63,6 +63,7 @@ plot_theme <- theme_minimal(base_size = 14) +
 ################################################################################
 
 ui <- fluidPage(
+  title = "Alzheimer's Disease Data Explorer",
   theme = shinytheme("sandstone"),
   tags$head(tags$style(HTML(".well table { background-color: white; }"))),
   
