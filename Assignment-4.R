@@ -15,6 +15,7 @@ library(ggplot2)
 library(dplyr)
 library(ggpubr)
 library(shinythemes)
+library(DT)
 
 ################################################################################
 # Load Data
@@ -169,11 +170,21 @@ ui <- fluidPage(
                             )
                    )
                  )
+                 ),
+        
+        tabPanel("Data",
+                 br(),
+                 wellPanel(
+                   h4("Filtered Data"),
+                   p("The data being presented is filtered by the current age and gender selections."),
+                   DTOutput("dataTable")
+                 )
+        )
         )
       )
     )
   )
-)
+
 
 
 
@@ -401,6 +412,11 @@ server <- function(input, output) {
       paste0("Result: No Significant Difference in rate of Alzheimer's across ", factor_label, " Quartiles (p = ", signif(p,3), ").")
     }
   })
+  
+  ## Data viewing tab
+  output$dataTable <-renderDT({
+    filteredData()
+  }, options = list(pageLength = 10))
 }
 
 ################################################################################
