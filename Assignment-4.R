@@ -16,6 +16,7 @@ library(dplyr)
 library(ggpubr)
 library(shinythemes)
 library(DT)
+library(effsize)
 
 ################################################################################
 # Load Data
@@ -335,14 +336,22 @@ server <- function(input, output) {
            alternative = "two.sided",
            var.equal = FALSE,
            conf.level = .95) })
-  
+     ## Calculating Cohen's d (effect size) as modeled in BHDS2000: |difference of means|/pooled sd
+    cohen_d_factor <- reactive({
+      cohen.d(FactorbyDiagNo()[[input$factor]], FactorbyDiagYes()[[input$factor]])
+    }) 
+    
   output$ttest <- renderTable({
     t <- ttest_factors()
+    d <- cohen_d_factor()
+    
     data.frame(
       "Mean (No Alzheimer's Diagnosis)" = round(t$estimate[1], 2),
       "Mean (Alzheimer's Diagnosis)" = round(t$estimate[2], 2),
       "Difference (No - Yes)" = round(t$estimate[1] - t$estimate[2], 2),
       "95% CI" = paste0("(", round(t$conf.int[1],2), ", ", round(t$conf.int[2], 2), ")"),
+      "Cohen's d" = round(abs(d$estimate), 2),
+      "Effect size" = as.character(d$magnitude),
       "t" = round(t$statistic, 3),
       "df" = round(t$parameter, 1),
       "p-value" = signif(t$p.value, 3),
@@ -354,9 +363,10 @@ server <- function(input, output) {
   output$ttestResult <- renderText({
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     p <- ttest_factors()$p.value
+    d <- cohen_d_factor()
     
     if (p<0.05){
-      paste0("Result: Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), ").")
+      paste0("Result: Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), "); the effect size of this finding is ", as.character(d$magnitude), " (d = ", round(abs(d$estimate), 2), ").")
     } else {
       paste0("Result: No Significant Difference in Mean ", factor_label, " between patients with and without Alzheimer's Diagnosis (p = ", signif(p,3), ").")
     }
