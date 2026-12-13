@@ -297,7 +297,8 @@ server <- function(input, output) {
                 SD = sd(.data[[input$factor]], na.rm = TRUE),
                 Median = median(.data[[input$factor]], na.rm = TRUE),
                 Min = min(.data[[input$factor]], na.rm = TRUE),
-                Max = max(.data[[input$factor]], na.rm = TRUE))
+                Max = max(.data[[input$factor]], na.rm = TRUE)) %>%
+      mutate(Diagnosis = ifelse(Diagnosis == "Yes", "Alzheimer's", "No Alzheimer's"))
   }, striped = FALSE, hover = TRUE, align = "c", digits = 2, width = "100%")
   
   ## Summary 2 - Alzheimer's rate by quartile for factor
