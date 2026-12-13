@@ -165,9 +165,13 @@ server <- function(input, output) {
   # Reactive data
   ## Data used by all outputs, filtered by the age and gender inputs
   filteredData <- reactive({
+    ## Adding a defensive programming check - app throws an error if neither 
+    ## Male or Female boxes are checked, then it defaults back to both
+    
+    gender_sel <- if(length(input$gender) == 0) c("Male", "Female") else input$gender
     alz %>%
       select(Age, Gender, Diagnosis, all_of(c(input$factor, input$assessment))) %>%
-      filter(Gender %in% input$gender,
+      filter(Gender %in% gender_sel,
              between(Age, input$age[1], input$age[2])) })
   #Data used for the two sample t-test, filtered by the lifestyle factor input 
   #for non-Alzheimer's subgroup.  
