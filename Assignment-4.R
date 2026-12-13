@@ -63,6 +63,7 @@ plot_theme <- theme_minimal(base_size = 14) +
 
 ui <- fluidPage(
   theme = shinytheme("sandstone"),
+  tags$head(tags$style(HTML(".well table { background-color: white; }"))),
   
   #Header
   div(style = "background-color: #3E3F3A; color: white; padding: 20px 30px;
@@ -119,13 +120,18 @@ ui <- fluidPage(
                  )
         ),
         tabPanel("Summary Statistics",
+                 br(),
                  ### Summary 1 of factor
-                 h4(textOutput("summaryTitle")),
-                 tableOutput("summary"),
+                 wellPanel(
+                   h4(textOutput("summaryTitle")),
+                   tableOutput("summary")
+                 ),
                  
                  ## Summary 2 - Alz rate by factor
-                 h4(textOutput("summary2Title")),
-                 tableOutput("summary2")
+                 wellPanel(
+                   h4(textOutput("summary2Title")),
+                   tableOutput("summary2")
+                 )
                  
         ),
         tabPanel("Statistical Tests",
@@ -262,7 +268,7 @@ server <- function(input, output) {
                 Median = median(.data[[input$factor]], na.rm = TRUE),
                 Min = min(.data[[input$factor]], na.rm = TRUE),
                 Max = max(.data[[input$factor]], na.rm = TRUE))
-  })
+  }, striped = FALSE, hover = TRUE, align = "c", digits = 2, width = "100%")
   
   ## Summary 2 - Alzheimer's rate by quartile for factor
   output$summary2Title <-renderText({
@@ -279,8 +285,8 @@ server <- function(input, output) {
                                round(max(.data[[input$factor]]),1)),
                 N = n(),
                 "Alzheimer's (n)" = sum(Diagnosis == "Yes"),
-                "% Alzheimer's" = 100 * mean(Diagnosis == "Yes"))
-  })
+                "% Alzheimer's" = paste0(round(100 * mean(Diagnosis == "Yes"),1), "%"))
+  }, striped = FALSE, hover = TRUE, align = "c", digits = 2, width = "100%")
   
   # Statistical Test tab
   ## Test 1 description
