@@ -320,7 +320,7 @@ server <- function(input, output) {
     filteredData() %>%
       mutate(Quartile = factor(ntile(.data[[input$factor]], 4),
                                levels = 1:4,
-                               labels = c("1", "2", "3", "4"))) %>%
+                               labels = c("Q1", "Q2", "Q3", "Q4"))) %>%
                                  group_by(Quartile) %>% 
      summarise("Alzheimer's (n)" = sum(Diagnosis == "Yes"),
                "non-Alzheimer's (n)" = sum(Diagnosis == "No"),
