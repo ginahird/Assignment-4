@@ -485,11 +485,11 @@ server <- function(input, output) {
       "Mean (Alzheimer's Diagnosis)" = round(t$estimate[2], 2),
       "Difference (No - Yes)" = round(t$estimate[1] - t$estimate[2], 2),
       "95% CI" = paste0("(", round(t$conf.int[1], 2), ", ", round(t$conf.int[2], 2), ")"),
-      "Cohen's d" = round(abs(d$estimate), 2),
+      "Cohen's d" = as.character(round(abs(d$estimate), 2)),
       "Effect size" = as.character(d$magnitude),
-      "t" = round(t$statistic, 3),
-      "df" = round(t$parameter, 1),
-      "p-value" = signif(t$p.value, 3),
+      "t" = as.character(round(t$statistic, 3)),
+      "df" = as.character(round(t$parameter, 1)),
+      "p-value" = as.character(signif(t$p.value, 3)),
       check.names = FALSE
     )
   }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
@@ -585,9 +585,9 @@ server <- function(input, output) {
     v <- cramers_v_factor()
     data.frame(
       "Chi-square (X²)" = round(c$statistic, 3),
-      "df" = c$parameter,
-      "p-value" = signif(c$p.value, 3),
-      "Cramér's V" = round(v$v, 3),
+      "df" = as.character(c$parameter),
+      "p-value" = as.character(signif(c$p.value, 3)),
+      "Cramér's V" = as.character(round(v$v, 3)),
       "Effect size" = v$magnitude,
       check.names = FALSE
     )
