@@ -40,7 +40,7 @@ alz <- read.csv("alzheimers_disease_data.csv", header = TRUE)
 ## 1 indicates Yes.
 ## Gender: Gender of the patients, where 0 represents Male and 1 represents Female.
 
-# Converting 0/1 values to labeled factors so we need No/Yes and Male/Female in outputs
+# Converting 0/1 values to labeled factors so we see No/Yes and Male/Female in outputs
 alz <- alz %>%
   mutate(
     Diagnosis = factor(
@@ -228,7 +228,7 @@ ui <- fluidPage(
                       div(textOutput("bminote"), style = "font-style: italic;"),
                       tableOutput("contingency"),               #observed counts by quartile
                       tableOutput("chisquare"),                 #output of chi-sq
-                      h5(strong(textOutput("chisqResult")))     #plain language explanation or results
+                      h5(strong(textOutput("chisqResult")))     #plain language explanation of results
                     )
                   )
                 )
@@ -385,7 +385,7 @@ server <- function(input, output) {
   ##############################################################################
   
   ## Summary 1 - lifestyle factor by Diagnosis
-  ## creating title to change dynamically with selected lifestlye factor
+  ## creating title to change dynamically with selected lifestyle factor
   output$summary1Title <- renderText({
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     paste0(factor_label, " by Alzheimer's Diagnosis")
@@ -408,7 +408,7 @@ server <- function(input, output) {
   }, striped = FALSE, hover = TRUE, align = "c", digits = 2, width = "100%")
   
   ## Summary 2 - Alzheimer's rate by quartile for factor
-  ## creating title to change dynamically with selected lifestlye factor
+  ## creating title to change dynamically with selected lifestyle factor
   output$summary2Title <- renderText({
     factor_label <- names(lifestyle_choices)[lifestyle_choices == input$factor]
     paste0("Alzheimer's Rate by ", factor_label, " Quartile")
@@ -469,7 +469,7 @@ server <- function(input, output) {
   
   ## Calculating Cohen's d (effect size) as modeled in BHDS2000: |difference of means|/pooled sd
   ## cohen.d for effsize library gives using Cohens 1988 thresholds, also from BHDS2000
-  ## < 0.2 = negligible, < 0.5 = small, < 0.8 = medium, > 0.8 = large
+  ## < 0.2 = negligible, < 0.5 = small, < 0.8 = medium, >= 0.8 = large
   cohen_d_factor <- reactive({
     cohen.d(FactorbyDiagNo()[[input$factor]], FactorbyDiagYes()[[input$factor]])
   })
@@ -523,7 +523,7 @@ server <- function(input, output) {
             factor_label, " quartiles (Q1 = lowest ", factor_label, ", Q4 = highest ", factor_label, ").")
   })
   
-  ## Test 2 - assumptions, every cell count expected to be > 5
+  ## Test 2 - assumptions, every cell count expected to be >= 5
   output$chisqdescription2 <- renderText({
     min_expected <- min(chisq_data()$expected)
     paste0("Chi-squared assumes that all expected counts are at least 5. Here, the 
@@ -563,7 +563,7 @@ server <- function(input, output) {
   }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
   
   ## Test 2 - Chi-square test table of quartile by diagnosis
-  ## stored as reacive so results table, assumptions checking, effect size, and 
+  ## stored as reactive so results table, assumptions checking, effect size, and 
   ## result line all share one calculation
   chisq_data <- reactive({
     df <- filteredData() %>%
@@ -593,7 +593,7 @@ server <- function(input, output) {
     )
   }, striped = FALSE, hover = TRUE, align = "c", width = "100%")
 
-  ## Plain language explanation of Test 1
+  ## Plain language explanation of Test 2
   ## dynamically reporting if the result is significant or not and highlighting
   ## the effect size for interpretation
   output$chisqResult <- renderText({
