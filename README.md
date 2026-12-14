@@ -123,7 +123,7 @@ returned a significant finding of interest.
 
 ## Conclusions:
 The application functions as intended and generally resembles our original mockup. 
-The user is able to select one of several lifestyle factors and explore the assocation
+The user is able to select one of several lifestyle factors and explore the association
 of it with the rate of Alzheimer's disease. We did not find any meaningful evidence
 that "healthier" lifestyle choices are associated with a lower rate of Alzheimer's 
 disease. The sleep quality example provided an excellent demonstration for why 
